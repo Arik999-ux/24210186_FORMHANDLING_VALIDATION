@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+{% from "partials/icons.html" import icon_id, icon_school, icon_clipboard,
+   icon_calendar, icon_user_circle, icon_edit, icon_list, icon_check_circle,
+   icon_x_circle, icon_clock, icon_arrow_right %}
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Halo, {{ mhs.nama_lengkap.split()[0] }}</h1>
+    <p class="page-sub">Selamat datang di portal mahasiswa SIREGMA</p>
+  </div>
+</div>
+
+<div class="stat-cards">
+  <div class="stat-card">
+    <div class="stat-card-icon blue">
+      <span class="icon icon-md">{{ icon_id() }}</span>
+    </div>
+    <div class="stat-card-body">
+      <span class="stat-card-label">NIM</span>
+      <span class="stat-card-value mono" style="font-size:16px">{{ mhs.nim }}</span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-icon purple">
+      <span class="icon icon-md">{{ icon_school() }}</span>
+    </div>
+    <div class="stat-card-body">
+      <span class="stat-card-label">Program Studi</span>
+      <span class="stat-card-value" style="font-size:15px">{{ pendaftaran[0].jurusan.nama if pendaftaran else '—' }}</span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-icon {% if pendaftaran and pendaftaran[0].status=='diterima' %}green{% elif pendaftaran and pendaftaran[0].status=='ditolak' %}red{% else %}amber{% endif %}">
+      <span class="icon icon-md">
+        {% if pendaftaran and pendaftaran[0].status=='diterima' %}{{ icon_check_circle() }}
+        {% elif pendaftaran and pendaftaran[0].status=='ditolak' %}{{ icon_x_circle() }}
+        {% else %}{{ icon_clock() }}{% endif %}
+      </span>
+    </div>
+    <div class="stat-card-body">
+      <span class="stat-card-label">Status Pendaftaran</span>
+      <span class="stat-card-value" style="font-size:15px">
+        {% if pendaftaran %}
+          {% if pendaftaran[0].status=='diterima' %}Diterima
+          {% elif pendaftaran[0].status=='ditolak' %}Ditolak
+          {% else %}Menunggu{% endif %}
+        {% else %}Belum daftar{% endif %}
+      </span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-icon teal">
+      <span class="icon icon-md">{{ icon_calendar() }}</span>
+    </div>
+    <div class="stat-card-body">
+      <span class="stat-card-label">Terdaftar Sejak</span>
+      <span class="stat-card-value" style="font-size:15px">{{ mhs.created_at.strftime('%d %b %Y') }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="content-grid">
+  <div class="content-card">
+    <div class="card-title">
+      <span class="icon icon-md">{{ icon_user_circle() }}</span> Data Diri
+    </div>
+    <div class="info-list">
+      <div class="info-row"><span class="info-label">Nama Lengkap</span><span class="info-val">{{ mhs.nama_lengkap }}</span></div>
+      <div class="info-row"><span class="info-label">Email</span><span class="info-val">{{ mhs.email }}</span></div>
+      {% if mhs.biodata %}
+      <div class="info-row"><span class="info-label">Jenis Kelamin</span><span class="info-val">{{ mhs.biodata.jenis_kelamin }}</span></div>
+      <div class="info-row"><span class="info-label">Tempat Lahir</span><span class="info-val">{{ mhs.biodata.tempat_lahir or '—' }}</span></div>
+      <div class="info-row"><span class="info-label">No. Telepon</span><span class="info-val">{{ mhs.biodata.no_telp or '—' }}</span></div>
+      <div class="info-row"><span class="info-label">Alamat</span><span class="info-val">{{ mhs.biodata.alamat }}</span></div>
+      {% endif %}
+      <div class="info-row">
+        <span class="info-label">Hobi</span>
+        <span class="info-val">{{ mhs.hobi|map(attribute='nama')|join(', ') or '—' }}</span>
+      </div>
+    </div>
+    <a href="{{ url_for('mahasiswa.profil') }}" class="btn btn-ghost btn-sm" style="margin-top:16px">
+      <span class="icon icon-sm">{{ icon_edit() }}</span> Edit Profil
+    </a>
+  </div>
+
+  <div class="content-card">
+    <div class="card-title">
+      <span class="icon icon-md">{{ icon_list() }}</span> Riwayat Pendaftaran
+    </div>
+    {% if pendaftaran %}
+    <div class="pdft-list">
+      {% for p in pendaftaran %}
+      <div class="pdft-item">
+        <div class="pdft-no mono">{{ p.no_pendaftaran }}</div>
+        <div class="pdft-jurusan">{{ p.jurusan.nama }}</div>
+        <div class="pdft-tgl">{{ p.tanggal_daftar.strftime('%d %b %Y') }}</div>
+        <span class="badge badge-{{ p.status }}">
+          <span class="status-dot {{ p.status }}"></span>{{ p.status|capitalize }}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state-sm">
+      <span class="icon icon-xl" style="color:var(--text-muted)">{{ icon_clipboard() }}</span>
+      <p>Belum ada riwayat pendaftaran.</p>
+    </div>
+    {% endif %}
+    <a href="{{ url_for('mahasiswa.status') }}" class="btn btn-ghost btn-sm" style="margin-top:16px">
+      Detail Status <span class="icon icon-sm">{{ icon_arrow_right() }}</span>
+    </a>
+  </div>
+</div>
+{% endblock %}

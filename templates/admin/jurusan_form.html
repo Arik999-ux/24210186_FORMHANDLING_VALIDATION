@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if jurusan else 'Tambah' }} Jurusan{% endblock %}
+{% block content %}
+<div class="page-header">
+  <a href="{{ url_for('admin.jurusan_list') }}" class="btn btn-ghost btn-sm">
+    <i class="ti ti-arrow-left"></i> Kembali
+  </a>
+</div>
+
+<div class="content-card" style="max-width:520px">
+  <div class="card-title">{{ 'Edit' if jurusan else 'Tambah' }} Jurusan</div>
+
+  <form method="POST" class="auth-form">
+    {% if not jurusan %}
+    <div class="field-group">
+      <label class="field-label">Kode Jurusan <span class="required">*</span></label>
+      <input type="text" name="kode" class="field-input mono" placeholder="IF" maxlength="10"/>
+    </div>
+    {% endif %}
+
+    <div class="field-group">
+      <label class="field-label">Nama Jurusan <span class="required">*</span></label>
+      <input type="text" name="nama" class="field-input"
+             placeholder="Informatika" value="{{ jurusan.nama if jurusan else '' }}"/>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Fakultas <span class="required">*</span></label>
+      <input type="text" name="fakultas" class="field-input"
+             placeholder="Fakultas Teknik" value="{{ jurusan.fakultas if jurusan else '' }}"/>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Kuota</label>
+      <input type="number" name="kuota" class="field-input"
+             min="1" value="{{ jurusan.kuota if jurusan else 100 }}"/>
+    </div>
+
+    {% if jurusan %}
+    <div class="field-group">
+      <label class="check-inline">
+        <input type="checkbox" name="aktif" {% if jurusan.aktif %}checked{% endif %}/> Jurusan Aktif
+      </label>
+    </div>
+    {% endif %}
+
+    <button type="submit" class="btn btn-primary" style="margin-top:8px">
+      <i class="ti ti-device-floppy"></i> Simpan
+    </button>
+  </form>
+</div>
+{% endblock %}

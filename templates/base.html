@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}SIREGMA{% endblock %} — Sistem Registrasi Mahasiswa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/icons.css') }}"/>
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+{% from "partials/icons.html" import logo, icon_dashboard, icon_users, icon_school,
+    icon_download, icon_clipboard, icon_user_circle, icon_logout, icon_menu,
+    icon_check_circle, icon_alert_circle, icon_x, icon_info %}
+
+{% if current_user.is_authenticated %}
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="siregma-logomark">
+      <span style="color:var(--accent)">{{ logo(28) }}</span>
+      <div class="logo-text-wrap">
+        <span class="logo-name">SIREGMA</span>
+        <span class="logo-tagline">Reg. Mahasiswa v2.0</span>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    {% if current_user.is_admin() %}
+      <span class="nav-group-label">Admin Panel</span>
+      <a href="{{ url_for('admin.dashboard') }}" class="nav-item {% if request.endpoint=='admin.dashboard' %}active{% endif %}">
+        <span class="icon icon-md">{{ icon_dashboard() }}</span> Dashboard
+      </a>
+      <a href="{{ url_for('admin.mahasiswa_list') }}" class="nav-item {% if 'mahasiswa' in request.endpoint %}active{% endif %}">
+        <span class="icon icon-md">{{ icon_users() }}</span> Mahasiswa
+      </a>
+      <a href="{{ url_for('admin.jurusan_list') }}" class="nav-item {% if 'jurusan' in request.endpoint %}active{% endif %}">
+        <span class="icon icon-md">{{ icon_school() }}</span> Jurusan
+      </a>
+      <a href="{{ url_for('admin.export_csv') }}" class="nav-item">
+        <span class="icon icon-md">{{ icon_download() }}</span> Export CSV
+      </a>
+    {% else %}
+      <span class="nav-group-label">Menu Saya</span>
+      <a href="{{ url_for('mahasiswa.dashboard') }}" class="nav-item {% if request.endpoint=='mahasiswa.dashboard' %}active{% endif %}">
+        <span class="icon icon-md">{{ icon_dashboard() }}</span> Dashboard
+      </a>
+      <a href="{{ url_for('mahasiswa.status') }}" class="nav-item {% if request.endpoint=='mahasiswa.status' %}active{% endif %}">
+        <span class="icon icon-md">{{ icon_clipboard() }}</span> Status Pendaftaran
+      </a>
+      <a href="{{ url_for('mahasiswa.profil') }}" class="nav-item {% if request.endpoint=='mahasiswa.profil' %}active{% endif %}">
+        <span class="icon icon-md">{{ icon_user_circle() }}</span> Profil Saya
+      </a>
+    {% endif %}
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-chip">
+      <div class="avatar-pro">{{ current_user.username[0]|upper }}</div>
+      <div class="user-info">
+        <span class="user-name">{{ current_user.username }}</span>
+        <span class="user-role">{{ current_user.role }}</span>
+      </div>
+    </div>
+    <a href="{{ url_for('auth.logout') }}" class="btn-logout" title="Logout">
+      <span class="icon icon-md">{{ icon_logout() }}</span>
+    </a>
+  </div>
+</aside>
+
+<div class="topbar">
+  <button class="menu-toggle" id="menuToggle">
+    <span class="icon icon-lg">{{ icon_menu() }}</span>
+  </button>
+  <div class="topbar-brand">
+    <span style="color:var(--accent);display:flex">{{ logo(20) }}</span>
+    <span class="topbar-title">SIREGMA</span>
+  </div>
+</div>
+
+<div class="main-wrapper">
+{% endif %}
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack" id="flashStack">
+        {% for cat, msg in messages %}
+        <div class="flash flash-{{ cat }}">
+          <span class="icon icon-md">
+            {% if cat == 'success' %}{{ icon_check_circle() }}
+            {% elif cat == 'error' %}{{ icon_alert_circle() }}
+            {% else %}{{ icon_info() }}{% endif %}
+          </span>
+          <span>{{ msg }}</span>
+          <button onclick="this.parentElement.remove()">
+            <span class="icon icon-sm">{{ icon_x() }}</span>
+          </button>
+        </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="page-content">
+    {% block content %}{% endblock %}
+  </main>
+
+{% if current_user.is_authenticated %}
+</div>
+{% else %}
+<footer class="pub-footer">
+  <div class="pub-footer-inner">
+    <div style="display:flex;align-items:center;gap:8px;color:var(--text-muted)">
+      <span style="color:var(--accent)">{{ logo(16) }}</span>
+      <span style="font-weight:600;color:var(--accent);letter-spacing:.06em">SIREGMA</span>
+    </div>
+    <p>© 2025 Sistem Registrasi Mahasiswa Baru — Tugas Praktikum Pemrograman Web</p>
+  </div>
+</footer>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

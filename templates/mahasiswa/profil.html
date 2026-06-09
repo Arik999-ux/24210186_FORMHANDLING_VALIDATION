@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Profil Saya{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Profil Saya</h1>
+  <p class="page-sub">Perbarui data biodata dan hobi kamu</p>
+</div>
+
+<div class="content-card" style="max-width:680px">
+  <form method="POST" action="{{ url_for('mahasiswa.profil') }}" enctype="multipart/form-data">
+
+    <!-- Foto -->
+    <div class="foto-section">
+      <div class="foto-preview">
+        <img src="{{ url_for('static', filename='img/uploads/' + (bio.foto_url or 'default.png')) }}"
+             alt="Foto" id="fotoPreview"/>
+      </div>
+      <div>
+        <label class="field-label">Foto Profil</label>
+        <input type="file" name="foto" accept="image/*" class="field-input"
+               onchange="previewFoto(this)"/>
+        <span class="field-hint">Max 2MB, format JPG/PNG</span>
+      </div>
+    </div>
+
+    <div class="field-grid" style="margin-top:24px">
+      <div class="field-group">
+        <label class="field-label">No. Telepon</label>
+        <input type="text" name="no_telp" class="field-input"
+               placeholder="08xxxxxxxxxx" value="{{ bio.no_telp or '' }}"/>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Tempat Lahir</label>
+        <input type="text" name="tempat_lahir" class="field-input"
+               value="{{ bio.tempat_lahir or '' }}"/>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Tanggal Lahir</label>
+        <input type="date" name="tanggal_lahir" class="field-input"
+               value="{{ bio.tanggal_lahir.isoformat() if bio.tanggal_lahir else '' }}"/>
+      </div>
+    </div>
+
+    <div class="field-group full" style="margin-top:16px">
+      <label class="field-label">Alamat</label>
+      <textarea name="alamat" class="field-input field-textarea" rows="3">{{ bio.alamat or '' }}</textarea>
+    </div>
+
+    <div class="field-group full" style="margin-top:20px">
+      <label class="field-label">Hobi</label>
+      <div class="hobi-grid">
+        {% for h in hobi_semua %}
+        <label class="check-card {% if h.id in hobi_mhs_ids %}checked{% endif %}">
+          <input type="checkbox" name="hobi" value="{{ h.id }}"
+                 {% if h.id in hobi_mhs_ids %}checked{% endif %}/>
+          <span>{{ h.nama }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div style="margin-top:24px">
+      <button type="submit" class="btn btn-primary">
+        <i class="ti ti-device-floppy"></i> Simpan Perubahan
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function previewFoto(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => document.getElementById('fotoPreview').src = e.target.result;
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+</script>
+{% endblock %}

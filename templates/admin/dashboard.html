@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+{% from "partials/icons.html" import icon_users, icon_clock, icon_check_circle,
+   icon_x_circle, icon_download, icon_bar_chart, icon_list, icon_save %}
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard Admin</h1>
+    <p class="page-sub">Ringkasan sistem pendaftaran mahasiswa baru — real-time</p>
+  </div>
+  <a href="{{ url_for('admin.export_csv') }}" class="btn btn-ghost">
+    <span class="icon icon-sm">{{ icon_download() }}</span> Export CSV
+  </a>
+</div>
+
+<div class="stat-cards">
+  <div class="stat-card">
+    <div class="stat-card-icon blue"><span class="icon icon-md">{{ icon_users() }}</span></div>
+    <div class="stat-card-body">
+      <span class="stat-card-label">Total Mahasiswa</span>
+      <span class="stat-card-value">{{ stats.total_mahasiswa }}</span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-icon amber"><span class="icon icon-md">{{ icon_clock() }}</span></div>
+    <div class="stat-card-body">
+      <span class="stat-card-label">Menunggu Verifikasi</span>
+      <span class="stat-card-value">{{ stats.menunggu }}</span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-icon green"><span class="icon icon-md">{{ icon_check_circle() }}</span></div>
+    <div class="stat-card-body">
+      <span class="stat-card-label">Diterima</span>
+      <span class="stat-card-value">{{ stats.diterima }}</span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card-icon red"><span class="icon icon-md">{{ icon_x_circle() }}</span></div>
+    <div class="stat-card-body">
+      <span class="stat-card-label">Ditolak</span>
+      <span class="stat-card-value">{{ stats.ditolak }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="content-grid">
+  <div class="content-card">
+    <div class="card-title">
+      <span class="icon icon-md">{{ icon_bar_chart() }}</span> Pendaftar per Program Studi
+    </div>
+    <canvas id="jurusanChart" height="220"></canvas>
+  </div>
+
+  <div class="content-card">
+    <div class="card-title">
+      <span class="icon icon-md">{{ icon_list() }}</span> Pendaftaran Terbaru
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>No. Daftar</th><th>Mahasiswa</th><th>Jurusan</th><th>Status</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+          {% for p in pendaftaran_terbaru %}
+          <tr>
+            <td class="mono" style="font-size:11px">{{ p.no_pendaftaran }}</td>
+            <td>{{ p.mahasiswa.nama_lengkap }}</td>
+            <td>{{ p.jurusan.nama }}</td>
+            <td>
+              <span class="badge badge-{{ p.status }}">
+                <span class="status-dot {{ p.status }}"></span>{{ p.status|capitalize }}
+              </span>
+            </td>
+            <td>
+              <form method="POST" action="{{ url_for('admin.update_status', pdft_id=p.id) }}" style="display:inline">
+                <select name="status" class="mini-select" onchange="this.form.submit()">
+                  <option value="menunggu" {% if p.status=='menunggu' %}selected{% endif %}>Menunggu</option>
+                  <option value="diterima" {% if p.status=='diterima' %}selected{% endif %}>Diterima</option>
+                  <option value="ditolak"  {% if p.status=='ditolak'  %}selected{% endif %}>Ditolak</option>
+                </select>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-center text-muted" style="padding:24px">Belum ada data pendaftaran</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <a href="{{ url_for('admin.mahasiswa_list') }}" class="btn btn-ghost btn-sm" style="margin-top:12px">
+      Lihat Semua Mahasiswa <span class="icon icon-sm">{{ icon_list() }}</span>
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<script>
+const data    = {{ jurusan_data | tojson }};
+const isDark  = window.matchMedia('(prefers-color-scheme:dark)').matches;
+const gridC   = 'rgba(255,255,255,0.06)';
+const textC   = '#8892a4';
+new Chart(document.getElementById('jurusanChart'), {
+  type: 'bar',
+  data: {
+    labels: data.map(j => j.nama),
+    datasets: [
+      { label: 'Pendaftar', data: data.map(j => j.total),
+        backgroundColor: '#6c8aff', borderRadius: 8, borderSkipped: false },
+      { label: 'Kuota', data: data.map(j => j.kuota),
+        backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 8, borderSkipped: false },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { labels: { color: textC, font: { family: 'Sora' } } } },
+    scales: {
+      x: { ticks: { color: textC }, grid: { color: gridC } },
+      y: { ticks: { color: textC }, grid: { color: gridC }, beginAtZero: true }
+    }
+  }
+});
+</script>
+{% endblock %}

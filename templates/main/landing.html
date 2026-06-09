@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Beranda{% endblock %}
+{% block body_class %}pub-page{% endblock %}
+
+{% block content %}
+{% from "partials/icons.html" import logo, icon_arrow_right, icon_star,
+   icon_bar_chart, icon_users, icon_school, icon_check_circle,
+   icon_prodi_if, icon_prodi_si, icon_prodi_ti,
+   icon_step_register, icon_step_choose, icon_step_track, icon_step_confirm %}
+
+<div class="landing">
+
+  <!-- NAV -->
+  <header class="land-header">
+    <nav class="land-nav">
+      <div class="land-brand">
+        <span style="color:var(--accent)">{{ logo(28) }}</span>
+        <span class="land-brand-name">SIREGMA</span>
+      </div>
+      <div class="land-nav-links">
+        <a href="{{ url_for('auth.login') }}"    class="btn btn-ghost">Masuk</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary">
+          Daftar Sekarang <span class="icon icon-sm">{{ icon_arrow_right() }}</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="icon icon-sm" style="color:var(--accent)">{{ icon_star() }}</span>
+        Sistem Pendaftaran Mahasiswa Baru 2025
+      </div>
+      <h1>Pendaftaran Kuliah<br>Lebih <span class="gradient-text">Mudah &amp; Cepat</span></h1>
+      <p>SIREGMA membantu calon mahasiswa mendaftar secara online, memantau status pendaftaran, dan mengelola data secara terpusat dan transparan.</p>
+      <div class="hero-cta">
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">
+          Mulai Pendaftaran <span class="icon icon-sm">{{ icon_arrow_right() }}</span>
+        </a>
+        <a href="#jurusan" class="btn btn-ghost btn-lg">Lihat Program Studi</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- STATS -->
+  <section class="stats-bar">
+    <div class="stat-item">
+      <span class="stat-num">{{ stats.total_mahasiswa }}</span>
+      <span class="stat-label">Mahasiswa Terdaftar</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-num">{{ stats.total_jurusan }}</span>
+      <span class="stat-label">Program Studi</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <span class="stat-num">{{ stats.total_diterima }}</span>
+      <span class="stat-label">Diterima Tahun Ini</span>
+    </div>
+  </section>
+
+  <!-- JURUSAN -->
+  <section class="land-section" id="jurusan">
+    <div class="section-header">
+      <h2>Program Studi Tersedia</h2>
+      <p>Pilih jurusan yang sesuai dengan minat dan potensi kamu</p>
+    </div>
+    <div class="jurusan-grid">
+      {% for j in jurusan_list %}
+      <div class="jurusan-card">
+        <div class="jurusan-icon-svg">
+          {% if loop.index == 1 %}{{ icon_prodi_if() }}
+          {% elif loop.index == 2 %}{{ icon_prodi_si() }}
+          {% else %}{{ icon_prodi_ti() }}{% endif %}
+        </div>
+        <h3>{{ j.nama }}</h3>
+        <p class="jurusan-fak">{{ j.fakultas }}</p>
+        <div class="jurusan-meta">
+          <span>
+            <span class="icon icon-sm">{{ icon_users() }}</span>
+            Kuota {{ j.kuota }}
+          </span>
+          <span>
+            <span class="icon icon-sm">{{ icon_bar_chart() }}</span>
+            Sisa {{ j.sisa_kuota() }}
+          </span>
+        </div>
+      </div>
+      {% else %}
+      <p class="text-muted">Belum ada jurusan tersedia.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- STEPS -->
+  <section class="land-section steps-section">
+    <div class="section-header">
+      <h2>Cara Mendaftar</h2>
+      <p>Empat langkah mudah untuk memulai perjalanan akademik kamu</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-icon">{{ icon_step_register() }}</div>
+        <div class="step-num-label">01</div>
+        <h4>Buat Akun</h4>
+        <p>Isi data diri dan buat akun pendaftaran secara online dengan mudah.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">{{ icon_step_choose() }}</div>
+        <div class="step-num-label">02</div>
+        <h4>Pilih Program Studi</h4>
+        <p>Pilih jurusan yang kamu minati dari daftar program studi yang tersedia.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">{{ icon_step_track() }}</div>
+        <div class="step-num-label">03</div>
+        <h4>Pantau Status</h4>
+        <p>Lacak perkembangan pendaftaran kamu secara real-time di dashboard.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">{{ icon_step_confirm() }}</div>
+        <div class="step-num-label">04</div>
+        <h4>Konfirmasi Hasil</h4>
+        <p>Terima notifikasi dan konfirmasi kelulusan seleksi administrasi.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BOTTOM -->
+  <section class="land-cta-section">
+    <div class="land-cta-inner">
+      <span class="icon" style="font-size:40px;color:var(--accent)">{{ icon_school() }}</span>
+      <h2>Siap Memulai?</h2>
+      <p>Bergabunglah dengan ribuan calon mahasiswa yang telah mendaftar melalui SIREGMA.</p>
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">
+        Daftar Sekarang — Gratis
+        <span class="icon icon-sm">{{ icon_arrow_right() }}</span>
+      </a>
+    </div>
+  </section>
+
+</div>
+{% endblock %}

@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% block title %}Registrasi Mahasiswa Baru{% endblock %}
+{% block body_class %}pub-page auth-page{% endblock %}
+
+{% block content %}
+{% from "partials/icons.html" import logo, icon_arrow_right, icon_arrow_left,
+   icon_mail, icon_lock, icon_lock_check, icon_id, icon_school, icon_map_pin,
+   icon_calendar, icon_phone, icon_eye, icon_eye_off,
+   icon_hobi_membaca, icon_hobi_olahraga, icon_hobi_musik, icon_hobi_gaming,
+   icon_hobi_memasak, icon_hobi_traveling, icon_hobi_fotografi, icon_hobi_coding %}
+
+<div class="reg-container">
+  <div class="reg-header">
+    <a href="{{ url_for('main.index') }}" class="back-link">
+      <span class="icon icon-sm">{{ icon_arrow_left() }}</span> Kembali
+    </a>
+    <div class="auth-logomark" style="color:var(--accent);margin:0 auto 12px">{{ logo(40) }}</div>
+    <h1>Pendaftaran <span class="gradient-text">Mahasiswa Baru</span></h1>
+    <p>Isi semua data dengan benar. Tanda <span class="required">*</span> wajib diisi.</p>
+  </div>
+
+  <div class="reg-steps">
+    <div class="reg-step active" id="step-ind-1"><span>1</span> Identitas</div>
+    <div class="reg-step-line"></div>
+    <div class="reg-step" id="step-ind-2"><span>2</span> Akun</div>
+    <div class="reg-step-line"></div>
+    <div class="reg-step" id="step-ind-3"><span>3</span> Tambahan</div>
+  </div>
+
+  <form method="POST" action="{{ url_for('auth.register') }}" class="reg-form" id="regForm" novalidate>
+
+    <!-- ── STEP 1: Identitas ── -->
+    <fieldset class="form-step active" id="step-1">
+      <legend class="step-legend"><span class="legend-num">01</span> Identitas Diri</legend>
+      <div class="field-grid">
+
+        <div class="field-group full">
+          <label class="field-label" for="nama">Nama Lengkap <span class="required">*</span></label>
+          <input type="text" id="nama" name="nama" class="field-input"
+                 placeholder="Contoh: Andi Pratama"
+                 value="{{ form_data.get('nama','') }}"/>
+          <span class="field-hint">Minimal 3 karakter — gunakan nama lengkap sesuai KTP</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="nim">NIM <span class="required">*</span></label>
+          <div class="input-icon-wrap">
+            <span class="icon icon-md input-icon">{{ icon_id() }}</span>
+            <input type="text" id="nim" name="nim" class="field-input mono"
+                   placeholder="2210101001" maxlength="10"
+                   value="{{ form_data.get('nim','') }}" style="padding-left:38px"/>
+          </div>
+          <span class="field-hint" id="nimHint">Tepat 10 digit angka</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="jurusan_id">Program Studi <span class="required">*</span></label>
+          <div class="select-wrap">
+            <span class="icon icon-md input-icon">{{ icon_school() }}</span>
+            <select id="jurusan_id" name="jurusan_id" class="field-input field-select" style="padding-left:38px">
+              <option value="" disabled {% if not form_data.get('jurusan_id') %}selected{% endif %}>— Pilih Program Studi —</option>
+              {% for j in jurusan_list %}
+              <option value="{{ j.id }}" {% if form_data.get('jurusan_id')|string == j.id|string %}selected{% endif %}>
+                {{ j.nama }} (Sisa: {{ j.sisa_kuota() }})
+              </option>
+              {% endfor %}
+            </select>
+            <span class="select-arrow">▾</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="tempat_lahir">Tempat Lahir</label>
+          <div class="input-icon-wrap">
+            <span class="icon icon-md input-icon">{{ icon_map_pin() }}</span>
+            <input type="text" id="tempat_lahir" name="tempat_lahir" class="field-input"
+                   placeholder="Banda Aceh" value="{{ form_data.get('tempat_lahir','') }}"
+                   style="padding-left:38px"/>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="tanggal_lahir">Tanggal Lahir</label>
+          <div class="input-icon-wrap">
+            <span class="icon icon-md input-icon">{{ icon_calendar() }}</span>
+            <input type="date" id="tanggal_lahir" name="tanggal_lahir" class="field-input"
+                   value="{{ form_data.get('tanggal_lahir','') }}" style="padding-left:38px"/>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="no_telp">No. Telepon</label>
+          <div class="input-icon-wrap">
+            <span class="icon icon-md input-icon">{{ icon_phone() }}</span>
+            <input type="text" id="no_telp" name="no_telp" class="field-input"
+                   placeholder="08xxxxxxxxxx" value="{{ form_data.get('no_telp','') }}"
+                   style="padding-left:38px"/>
+          </div>
+        </div>
+
+      </div>
+      <div class="step-nav">
+        <span></span>
+        <button type="button" class="btn btn-primary" onclick="goStep(2)">
+          Lanjut <span class="icon icon-sm">{{ icon_arrow_right() }}</span>
+        </button>
+      </div>
+    </fieldset>
+
+    <!-- ── STEP 2: Akun ── -->
+    <fieldset class="form-step" id="step-2">
+      <legend class="step-legend"><span class="legend-num">02</span> Akun &amp; Keamanan</legend>
+      <div class="field-grid">
+
+        <div class="field-group full">
+          <label class="field-label" for="email">Alamat Email <span class="required">*</span></label>
+          <div class="input-icon-wrap">
+            <span class="icon icon-md input-icon">{{ icon_mail() }}</span>
+            <input type="text" id="email" name="email" class="field-input"
+                   placeholder="nama@gmail.com" value="{{ form_data.get('email','') }}"
+                   style="padding-left:38px"/>
+          </div>
+          <span class="field-hint">Gunakan email aktif — notifikasi akan dikirim ke sini</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="password">Password <span class="required">*</span></label>
+          <div class="input-icon-wrap">
+            <span class="icon icon-md input-icon">{{ icon_lock() }}</span>
+            <input type="password" id="password" name="password" class="field-input"
+                   placeholder="••••••••" style="padding-left:38px"/>
+            <button type="button" class="input-icon-right" onclick="togglePw('password')" title="Tampilkan">
+              <span class="icon icon-md">{{ icon_eye() }}</span>
+            </button>
+          </div>
+          <span class="field-hint">Minimal 8 karakter</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="pw_confirm">Konfirmasi Password <span class="required">*</span></label>
+          <div class="input-icon-wrap">
+            <span class="icon icon-md input-icon">{{ icon_lock_check() }}</span>
+            <input type="password" id="pw_confirm" name="pw_confirm" class="field-input"
+                   placeholder="••••••••" style="padding-left:38px"/>
+          </div>
+          <span class="field-hint" id="pwMatchHint"></span>
+        </div>
+
+        <div class="field-group full">
+          <label class="field-label">Kekuatan Password</label>
+          <div class="pw-strength-bar"><div class="pw-strength-fill" id="pwStrengthFill"></div></div>
+          <span class="field-hint" id="pwStrengthLabel">Masukkan password di atas</span>
+        </div>
+
+      </div>
+      <div class="step-nav">
+        <button type="button" class="btn btn-ghost" onclick="goStep(1)">
+          <span class="icon icon-sm">{{ icon_arrow_left() }}</span> Kembali
+        </button>
+        <button type="button" class="btn btn-primary" onclick="goStep(3)">
+          Lanjut <span class="icon icon-sm">{{ icon_arrow_right() }}</span>
+        </button>
+      </div>
+    </fieldset>
+
+    <!-- ── STEP 3: Data Tambahan ── -->
+    <fieldset class="form-step" id="step-3">
+      <legend class="step-legend"><span class="legend-num">03</span> Data Tambahan</legend>
+
+      <div class="field-group full" style="margin-bottom:20px">
+        <label class="field-label">Jenis Kelamin <span class="required">*</span></label>
+        <div class="radio-group">
+          <label class="radio-card {% if form_data.get('jenis_kelamin')=='Laki-laki' %}checked{% endif %}">
+            <input type="radio" name="jenis_kelamin" value="Laki-laki"
+                   {% if form_data.get('jenis_kelamin')=='Laki-laki' %}checked{% endif %}/>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/><line x1="18" y1="3" x2="22" y2="3"/><line x1="22" y1="3" x2="22" y2="7"/><line x1="18" y1="7" x2="22" y2="3"/></svg>
+            <span>Laki-laki</span>
+          </label>
+          <label class="radio-card {% if form_data.get('jenis_kelamin')=='Perempuan' %}checked{% endif %}">
+            <input type="radio" name="jenis_kelamin" value="Perempuan"
+                   {% if form_data.get('jenis_kelamin')=='Perempuan' %}checked{% endif %}/>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M12 16v6"/><path d="M9 19h6"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            <span>Perempuan</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field-group full" style="margin-bottom:20px">
+        <label class="field-label">Hobi <span class="optional">(opsional, pilih yang sesuai)</span></label>
+        <div class="hobi-grid">
+          {% set hobi_sel = form_data.getlist('hobi') if form_data else [] %}
+          {% set hobi_icons = {
+            'Membaca': 'membaca', 'Olahraga': 'olahraga', 'Musik': 'musik',
+            'Gaming': 'gaming', 'Memasak': 'memasak', 'Traveling': 'traveling',
+            'Fotografi': 'fotografi', 'Coding': 'coding'
+          } %}
+          {% for h in hobi_list %}
+          <label class="check-card {% if h.id|string in hobi_sel %}checked{% endif %}">
+            <input type="checkbox" name="hobi" value="{{ h.id }}"
+                   {% if h.id|string in hobi_sel %}checked{% endif %}/>
+            <span class="hobi-icon">
+              {% if h.nama == 'Membaca' %}{{ icon_hobi_membaca() }}
+              {% elif h.nama == 'Olahraga' %}{{ icon_hobi_olahraga() }}
+              {% elif h.nama == 'Musik' %}{{ icon_hobi_musik() }}
+              {% elif h.nama == 'Gaming' %}{{ icon_hobi_gaming() }}
+              {% elif h.nama == 'Memasak' %}{{ icon_hobi_memasak() }}
+              {% elif h.nama == 'Traveling' %}{{ icon_hobi_traveling() }}
+              {% elif h.nama == 'Fotografi' %}{{ icon_hobi_fotografi() }}
+              {% else %}{{ icon_hobi_coding() }}{% endif %}
+            </span>
+            <span>{{ h.nama }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="field-group full">
+        <label class="field-label" for="alamat">Alamat Lengkap <span class="required">*</span></label>
+        <div class="input-icon-wrap" style="align-items:flex-start">
+          <span class="icon icon-md input-icon" style="top:12px;transform:none">{{ icon_map_pin() }}</span>
+          <textarea id="alamat" name="alamat" class="field-textarea field-input"
+                    rows="3" placeholder="Jl. Contoh No. 1, Banda Aceh, Aceh"
+                    style="padding-left:38px">{{ form_data.get('alamat','') }}</textarea>
+        </div>
+        <span class="field-hint" id="alamatHint">Minimal 10 karakter</span>
+      </div>
+
+      <div class="step-nav" style="margin-top:24px">
+        <button type="button" class="btn btn-ghost" onclick="goStep(2)">
+          <span class="icon icon-sm">{{ icon_arrow_left() }}</span> Kembali
+        </button>
+        <button type="submit" class="btn btn-primary" id="submitBtn">
+          <span class="icon icon-sm">{{ icon_arrow_right() }}</span>
+          Daftar Sekarang
+        </button>
+      </div>
+    </fieldset>
+
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/register.js') }}"></script>
+{% endblock %}

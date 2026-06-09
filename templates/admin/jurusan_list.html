@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Kelola Jurusan{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Kelola Jurusan</h1>
+    <p class="page-sub">Manajemen program studi dan kuota pendaftar</p>
+  </div>
+  <a href="{{ url_for('admin.jurusan_tambah') }}" class="btn btn-primary">
+    <i class="ti ti-plus"></i> Tambah Jurusan
+  </a>
+</div>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr><th>Kode</th><th>Nama</th><th>Fakultas</th><th>Kuota</th><th>Pendaftar</th><th>Sisa</th><th>Status</th><th>Aksi</th></tr>
+    </thead>
+    <tbody>
+      {% for j in jurusan %}
+      <tr>
+        <td class="mono">{{ j.kode }}</td>
+        <td>{{ j.nama }}</td>
+        <td>{{ j.fakultas }}</td>
+        <td>{{ j.kuota }}</td>
+        <td>{{ j.jumlah_pendaftar() }}</td>
+        <td>
+          <span style="color:{% if j.sisa_kuota() > 10 %}var(--success){% elif j.sisa_kuota() > 0 %}var(--warning){% else %}var(--error){% endif %}">
+            {{ j.sisa_kuota() }}
+          </span>
+        </td>
+        <td><span class="badge {% if j.aktif %}badge-diterima{% else %}badge-ditolak{% endif %}">
+          {{ 'Aktif' if j.aktif else 'Nonaktif' }}
+        </span></td>
+        <td>
+          <a href="{{ url_for('admin.jurusan_edit', jid=j.id) }}" class="btn btn-ghost btn-xs">
+            <i class="ti ti-edit"></i> Edit
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

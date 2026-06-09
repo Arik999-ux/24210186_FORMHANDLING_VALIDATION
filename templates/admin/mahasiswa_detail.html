@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Detail — {{ mhs.nama_lengkap }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <a href="{{ url_for('admin.mahasiswa_list') }}" class="btn btn-ghost btn-sm">
+    <i class="ti ti-arrow-left"></i> Kembali
+  </a>
+</div>
+
+<div class="content-grid">
+  <div class="content-card">
+    <div class="card-title"><i class="ti ti-user"></i> Identitas Mahasiswa</div>
+    <div class="foto-section" style="margin-bottom:20px">
+      <div class="foto-preview">
+        <img src="{{ url_for('static', filename='img/uploads/' + (mhs.biodata.foto_url if mhs.biodata else 'default.png')) }}" alt="foto"/>
+      </div>
+      <div>
+        <div style="font-size:20px;font-weight:700">{{ mhs.nama_lengkap }}</div>
+        <div class="mono" style="color:var(--text-muted)">{{ mhs.nim }}</div>
+      </div>
+    </div>
+    <div class="info-list">
+      <div class="info-row"><span class="info-label">Email</span><span class="info-val">{{ mhs.email }}</span></div>
+      {% if mhs.biodata %}
+      <div class="info-row"><span class="info-label">Jenis Kelamin</span><span class="info-val">{{ mhs.biodata.jenis_kelamin }}</span></div>
+      <div class="info-row"><span class="info-label">Tempat Lahir</span><span class="info-val">{{ mhs.biodata.tempat_lahir or '-' }}</span></div>
+      <div class="info-row"><span class="info-label">Tanggal Lahir</span><span class="info-val">{{ mhs.biodata.tanggal_lahir or '-' }}</span></div>
+      <div class="info-row"><span class="info-label">No. Telp</span><span class="info-val">{{ mhs.biodata.no_telp or '-' }}</span></div>
+      <div class="info-row"><span class="info-label">Alamat</span><span class="info-val">{{ mhs.biodata.alamat }}</span></div>
+      {% endif %}
+      <div class="info-row"><span class="info-label">Hobi</span>
+        <span class="info-val">{{ mhs.hobi | map(attribute='nama') | join(', ') or '-' }}</span>
+      </div>
+      <div class="info-row"><span class="info-label">Terdaftar</span><span class="info-val">{{ mhs.created_at.strftime('%d %B %Y, %H:%M') }}</span></div>
+    </div>
+  </div>
+
+  <div class="content-card">
+    <div class="card-title"><i class="ti ti-clipboard-check"></i> Kelola Pendaftaran</div>
+    {% for p in mhs.pendaftaran %}
+    <div class="pdft-item" style="margin-bottom:20px">
+      <div class="mono" style="font-size:12px;color:var(--text-muted)">{{ p.no_pendaftaran }}</div>
+      <div style="font-weight:600;margin:4px 0">{{ p.jurusan.nama }}</div>
+      <span class="badge badge-{{ p.status }}">{{ p.status }}</span>
+
+      <form method="POST" action="{{ url_for('admin.update_status', pdft_id=p.id) }}" style="margin-top:16px">
+        <div class="field-group">
+          <label class="field-label">Ubah Status</label>
+          <div class="select-wrap">
+            <select name="status" class="field-input field-select">
+              <option value="menunggu" {% if p.status=='menunggu' %}selected{% endif %}>Menunggu</option>
+              <option value="diterima" {% if p.status=='diterima' %}selected{% endif %}>Diterima</option>
+              <option value="ditolak"  {% if p.status=='ditolak'  %}selected{% endif %}>Ditolak</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Catatan (opsional)</label>
+          <textarea name="catatan" class="field-input field-textarea" rows="2"
+                    placeholder="Catatan untuk mahasiswa...">{{ p.catatan or '' }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">
+          <i class="ti ti-device-floppy"></i> Simpan Status
+        </button>
+      </form>
+    </div>
+    {% else %}
+    <p class="text-muted">Belum ada pendaftaran.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

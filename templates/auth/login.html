@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Masuk{% endblock %}
+{% block body_class %}pub-page auth-page{% endblock %}
+
+{% block content %}
+{% from "partials/icons.html" import logo, icon_mail, icon_lock, icon_eye, icon_arrow_right %}
+
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logomark" style="color:var(--accent)">
+        {{ logo(44) }}
+      </div>
+      <h1>Masuk ke SIREGMA</h1>
+      <p>Masukkan kredensial akun kamu</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.login') }}" class="auth-form">
+      <div class="field-group">
+        <label class="field-label" for="email">Alamat Email</label>
+        <div class="input-icon-wrap">
+          <span class="icon icon-md input-icon">{{ icon_mail() }}</span>
+          <input type="text" id="email" name="email" class="field-input"
+                 placeholder="nama@gmail.com" value="{{ email }}" autocomplete="email"/>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="password">Password</label>
+        <div class="input-icon-wrap">
+          <span class="icon icon-md input-icon">{{ icon_lock() }}</span>
+          <input type="password" id="password" name="password" class="field-input"
+                 placeholder="••••••••" autocomplete="current-password"/>
+          <button type="button" class="input-icon-right toggle-pw"
+                  onclick="togglePw('password')" title="Tampilkan password">
+            <span class="icon icon-md" id="eyeIcon">{{ icon_eye() }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label class="check-inline">
+          <input type="checkbox" name="remember"/> Ingat saya selama 7 hari
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full">
+        Masuk ke Akun
+        <span class="icon icon-sm">{{ icon_arrow_right() }}</span>
+      </button>
+    </form>
+
+    <p class="auth-alt">Belum punya akun?
+      <a href="{{ url_for('auth.register') }}">Daftar sekarang</a>
+    </p>
+  </div>
+
+  <div class="auth-info">
+    <div class="info-badge">Akun Demo</div>
+    <p><strong>Admin &nbsp;:</strong> admin@siregma.ac.id &nbsp;/&nbsp; Admin1234!</p>
+    <p><strong>Mhs &nbsp;&nbsp;:</strong> buat akun baru via halaman daftar</p>
+  </div>
+</div>
+{% endblock %}

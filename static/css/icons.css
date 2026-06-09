@@ -1,0 +1,173 @@
+/* ================================================================
+   SIREGMA v2.0 — icons.css
+   Custom SVG icon system — clean, professional, industry-standard
+   Referensi: Stripe, Linear, Vercel, Radix UI icon style
+   ================================================================ */
+
+/* ── SVG ICON BASE ───────────────────────────────────────── */
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width:  1em;
+  height: 1em;
+  vertical-align: middle;
+}
+.icon svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon-sm  { font-size: 14px; }
+.icon-md  { font-size: 18px; }
+.icon-lg  { font-size: 22px; }
+.icon-xl  { font-size: 32px; }
+.icon-2xl { font-size: 48px; }
+
+/* ── LOGO MARK ───────────────────────────────────────────── */
+.siregma-logomark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.siregma-logomark svg {
+  width: 32px;
+  height: 32px;
+}
+.siregma-logomark .logo-text-wrap {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+.siregma-logomark .logo-name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+.siregma-logomark .logo-tagline {
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* ── STAT CARD ICONS ─────────────────────────────────────── */
+.stat-card-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ── NAV ICONS ───────────────────────────────────────────── */
+.nav-item svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* ── JURUSAN ICON MARKS ──────────────────────────────────── */
+.jurusan-icon-svg {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 14px;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--accent-glow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.jurusan-icon-svg svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ── STEP NUMBER MARKS ───────────────────────────────────── */
+.step-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+}
+.step-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ── HOBI ICON BADGES ────────────────────────────────────── */
+.hobi-icon {
+  display: block;
+  margin: 0 auto 4px;
+  width: 22px;
+  height: 22px;
+}
+.hobi-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ── BADGE INDICATOR DOT ─────────────────────────────────── */
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.status-dot.menunggu { background: var(--warning); }
+.status-dot.diterima { background: var(--success); }
+.status-dot.ditolak  { background: var(--error); }
+
+/* ── AVATAR INITIALS ─────────────────────────────────────── */
+.avatar-pro {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #3b4fd4, #9333ea);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  font-family: var(--mono);
+  letter-spacing: 0;
+  flex-shrink: 0;
+}

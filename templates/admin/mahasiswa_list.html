@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Daftar Mahasiswa{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Daftar Mahasiswa</h1>
+    <p class="page-sub">Total: {{ mahasiswa_paged.total }} mahasiswa terdaftar</p>
+  </div>
+  <a href="{{ url_for('admin.export_csv') }}" class="btn btn-ghost"><i class="ti ti-download"></i> Export CSV</a>
+</div>
+
+<!-- Search -->
+<form method="GET" class="search-bar">
+  <div class="input-icon-wrap" style="max-width:400px">
+    <i class="ti ti-search input-icon"></i>
+    <input type="text" name="q" class="field-input" placeholder="Cari nama, NIM, atau email..." value="{{ q }}"/>
+  </div>
+  <button type="submit" class="btn btn-primary">Cari</button>
+  {% if q %}<a href="{{ url_for('admin.mahasiswa_list') }}" class="btn btn-ghost">Reset</a>{% endif %}
+</form>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>No</th><th>NIM</th><th>Nama</th><th>Email</th>
+        <th>Jurusan</th><th>Status</th><th>Tgl Daftar</th><th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for mhs in mahasiswa_paged.items %}
+      <tr>
+        <td>{{ loop.index + (mahasiswa_paged.page - 1) * 10 }}</td>
+        <td class="mono">{{ mhs.nim }}</td>
+        <td>{{ mhs.nama_lengkap }}</td>
+        <td>{{ mhs.email }}</td>
+        <td>{{ mhs.pendaftaran[-1].jurusan.nama if mhs.pendaftaran else '-' }}</td>
+        <td>
+          {% if mhs.pendaftaran %}
+          <span class="badge badge-{{ mhs.pendaftaran[-1].status }}">{{ mhs.pendaftaran[-1].status }}</span>
+          {% else %}<span class="badge">-</span>{% endif %}
+        </td>
+        <td>{{ mhs.created_at.strftime('%d %b %Y') }}</td>
+        <td>
+          <a href="{{ url_for('admin.mahasiswa_detail', mhs_id=mhs.id) }}" class="btn btn-ghost btn-xs">
+            <i class="ti ti-eye"></i> Detail
+          </a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="text-center text-muted">Tidak ada data ditemukan.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Pagination -->
+<div class="pagination">
+  {% if mahasiswa_paged.has_prev %}
+  <a href="{{ url_for('admin.mahasiswa_list', page=mahasiswa_paged.prev_num, q=q) }}" class="btn btn-ghost btn-sm">
+    <i class="ti ti-chevron-left"></i> Sebelumnya
+  </a>
+  {% endif %}
+  <span class="page-info">Halaman {{ mahasiswa_paged.page }} dari {{ mahasiswa_paged.pages }}</span>
+  {% if mahasiswa_paged.has_next %}
+  <a href="{{ url_for('admin.mahasiswa_list', page=mahasiswa_paged.next_num, q=q) }}" class="btn btn-ghost btn-sm">
+    Selanjutnya <i class="ti ti-chevron-right"></i>
+  </a>
+  {% endif %}
+</div>
+{% endblock %}

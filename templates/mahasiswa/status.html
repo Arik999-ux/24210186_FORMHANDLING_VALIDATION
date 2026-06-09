@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Status Pendaftaran{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Status Pendaftaran</h1>
+  <p class="page-sub">Pantau perkembangan pendaftaran kamu secara real-time</p>
+</div>
+
+{% if pendaftaran %}
+  {% for p in pendaftaran %}
+  <div class="status-card">
+    <div class="status-card-header">
+      <div>
+        <div class="mono" style="font-size:13px;color:var(--text-muted)">{{ p.no_pendaftaran }}</div>
+        <div style="font-size:17px;font-weight:600;margin-top:4px">{{ p.jurusan.nama }}</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:2px">
+          Didaftarkan: {{ p.tanggal_daftar.strftime('%d %B %Y, %H:%M') }}
+        </div>
+      </div>
+      <span class="badge badge-{{ p.status }} badge-lg">
+        {% if p.status == 'diterima' %}✅ Diterima
+        {% elif p.status == 'ditolak' %}❌ Ditolak
+        {% else %}⏳ Menunggu Verifikasi{% endif %}
+      </span>
+    </div>
+
+    <!-- Timeline -->
+    <div class="timeline">
+      <div class="tl-item done">
+        <div class="tl-dot"><i class="ti ti-check"></i></div>
+        <div class="tl-content">
+          <div class="tl-title">Formulir Dikirim</div>
+          <div class="tl-date">{{ p.tanggal_daftar.strftime('%d %b %Y') }}</div>
+        </div>
+      </div>
+      <div class="tl-item {% if p.status != 'menunggu' %}done{% endif %}">
+        <div class="tl-dot">{% if p.status != 'menunggu' %}<i class="ti ti-check"></i>{% else %}2{% endif %}</div>
+        <div class="tl-content">
+          <div class="tl-title">Verifikasi Admin</div>
+          <div class="tl-date">{% if p.status != 'menunggu' %}Selesai{% else %}Sedang diproses...{% endif %}</div>
+        </div>
+      </div>
+      <div class="tl-item {% if p.status == 'diterima' %}done{% elif p.status == 'ditolak' %}rejected{% endif %}">
+        <div class="tl-dot">
+          {% if p.status == 'diterima' %}<i class="ti ti-check"></i>
+          {% elif p.status == 'ditolak' %}<i class="ti ti-x"></i>
+          {% else %}3{% endif %}
+        </div>
+        <div class="tl-content">
+          <div class="tl-title">Keputusan Final</div>
+          <div class="tl-date">
+            {% if p.status == 'diterima' %}Selamat, kamu diterima!
+            {% elif p.status == 'ditolak' %}Maaf, tidak lolos seleksi.
+            {% else %}Menunggu keputusan{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if p.catatan %}
+    <div class="status-catatan">
+      <i class="ti ti-notes"></i> <strong>Catatan Admin:</strong> {{ p.catatan }}
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="empty-state">
+    <div class="empty-icon"><i class="ti ti-clipboard-x"></i></div>
+    <h2>Belum Ada Pendaftaran</h2>
+    <p>Kamu belum mendaftar ke program studi mana pun.</p>
+  </div>
+{% endif %}
+{% endblock %}
